@@ -31,6 +31,11 @@ permissions:
 
 jobs:
   analyze:
+    # Ikke på Dependabot-PR-er: de endrer bare versjoner i pom.xml/package.json/
+    # workflows, ikke kildekode, så analysen finner ingenting nytt. Koden skannes
+    # uansett ved neste push til standardbranch og ukentlig schedule. Pusher et
+    # menneske en fiks til Dependabot-branchen, er actor mennesket og analysen kjører.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
