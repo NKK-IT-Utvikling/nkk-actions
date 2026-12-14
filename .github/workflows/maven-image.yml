@@ -72,7 +72,9 @@ jobs:
         TAG=$(git describe --tags --exact-match HEAD 2>/dev/null) || { echo "::error::No release tag on ${{ inputs.ref }}"; exit 1; }
         VERSION="${TAG#v}"
         echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-        mvn --batch-mode versions:set -DnewVersion="$VERSION" -DprocessAllModules -DgenerateBackupPoms=false
+        # Fulle plugin-koordinater, ikke prefiks (versions:set): prefikset får Maven til å slå opp metadata for alle
+        # plugin-gruppene i POM-en, og ved 429 fra Maven Central faller den tilbake på å laste hver plugin, ~30 s per stykk.
+        mvn --batch-mode org.codehaus.mojo:versions-maven-plugin:set -DnewVersion="$VERSION" -DprocessAllModules -DgenerateBackupPoms=false
         mvn --batch-mode -DskipTests clean package
     - name: Build the image
       run: |
